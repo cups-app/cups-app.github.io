@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="لعبة حفظ وترديد: تلات كوبايات وحاجات ملونة بتنط بينهم، تلات مراحل — ردّد ورايا، نقرا مع بعض، اقرا لوحدك.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M5 8h6l-1.5 18H6.5z' fill='%23ff6b9d'/%3E%3Cpath d='M13 8h6l-1.5 18h-3z' fill='%234ecdc4'/%3E%3Cpath d='M21 8h6l-1.5 18h-3z' fill='%237bd88f'/%3E%3C/svg%3E">
+<title>تحدّي الكوبايات التلاتة</title>
+<style>
+:root{
+  --bg1:#0a1120; --bg2:#16253c; --card:#1b2b45cc; --line:#ffffff1f;
+  --ink:#eaf2ff; --dim:#9fb3cf;
+  --pink:#ff6b9d; --gold:#ffc857; --cyan:#4ecdc4; --green:#7bd88f; --violet:#a78bfa;
+  --shadow:0 10px 30px #0006;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:
+    radial-gradient(120% 80% at 50% 0%, #1d3355 0%, #0a1120 60%),
+    radial-gradient(80% 50% at 80% 100%, #1b2a49 0%, transparent 70%);
+  color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;
+  overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;
+  touch-action:manipulation;
+}
+#app{min-height:100dvh;display:flex;flex-direction:column}
+.screen{
+  flex:1;display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  gap:10px;
+}
+.hidden{display:none!important}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.brand{font-size:17px;font-weight:800;letter-spacing:.2px;flex:1;line-height:1.2}
+.brand small{display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:0}
+.iconbtn{
+  width:44px;height:44px;border-radius:14px;border:1px solid var(--line);
+  background:#ffffff10;color:var(--ink);font-size:19px;display:grid;place-items:center;
+  cursor:pointer;transition:transform .12s,background .2s;
+}
+.iconbtn:active{transform:scale(.92);background:#ffffff22}
+.iconbtn.off{opacity:.45}
+
+/* ---------- start screen ---------- */
+.hero{text-align:center;padding:6px 0 2px}
+.hero h1{margin:0;font-size:26px;font-weight:900;line-height:1.25;
+  background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:6px 0 0;font-size:13px;color:var(--dim);line-height:1.5}
+.minirow{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}
+.minicup{width:34px;height:40px;clip-path:polygon(8% 0,92% 0,80% 100%,20% 100%);
+  border-radius:4px 4px 10px 10px;position:relative;overflow:hidden}
+.minicup span{position:absolute;inset:auto 0 0 0;height:58%;background:#ffffff2e}
+.m1{background:linear-gradient(180deg,#ff9ec0,#ff5c8a)}
+.m2{background:linear-gradient(180deg,#8fe6ef,#3cc2d8)}
+.m3{background:linear-gradient(180deg,#b6efc2,#59cf7d)}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:12px;box-shadow:var(--shadow);backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;gap:8px;
+}
+.lbl{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  border:1px solid var(--line);background:#ffffff0f;color:var(--ink);
+  border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:inherit;transition:transform .12s,background .2s,border-color .2s;
+  display:flex;align-items:center;gap:5px;
+}
+.chip:active{transform:scale(.95)}
+.chip.on{background:#ffc85722;border-color:var(--gold);color:#ffe6a8;box-shadow:0 0 0 2px #ffc85722 inset}
+.chip .dot{width:14px;height:14px;display:inline-block}
+textarea{
+  width:100%;resize:none;border-radius:14px;border:1px solid var(--line);
+  background:#0c1526;color:var(--ink);padding:10px 12px;font-size:17px;line-height:1.7;
+  font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  text-align:center;-webkit-user-select:text;user-select:text;
+}
+textarea:focus{outline:2px solid #ffc85755;border-color:var(--gold)}
+.primary{
+  width:100%;border:0;border-radius:18px;padding:16px;font-size:19px;font-weight:900;
+  font-family:inherit;color:#20160a;cursor:pointer;
+  background:linear-gradient(180deg,#ffd97a,#ffb62e);
+  box-shadow:0 8px 22px #ffb62e44;transition:transform .12s;
+}
+.primary:active{transform:scale(.97)}
+.ghost{
+  width:100%;border:1px solid var(--line);border-radius:16px;padding:13px;
+  background:#ffffff0d;color:var(--ink);font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+}
+.ghost:active{transform:scale(.97)}
+.hint{text-align:center;font-size:11.5px;color:#7f93ad;margin:2px 0 0;line-height:1.6}
+
+/* ---------- play screen ---------- */
+.stages{display:flex;gap:6px}
+.stage{
+  flex:1;border-radius:14px;padding:7px 4px;text-align:center;border:1px solid var(--line);
+  background:#ffffff0a;transition:background .3s,border-color .3s,transform .3s;
+}
+.stage b{display:block;font-size:11.5px;font-weight:800;line-height:1.3}
+.stage i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);margin-top:1px}
+.stage.on{background:#ffc8571f;border-color:#ffc85788;transform:translateY(-1px)}
+.stage.on b{color:#ffe6a8}
+.stage.done{background:#7bd88f1a;border-color:#7bd88f66}
+.stage.done b{color:#b6efc2}
+
+.cupzone{position:relative;height:25vh;min-height:155px;max-height:212px;margin-top:4px}
+.cup{
+  position:absolute;bottom:0;width:32%;height:100%;
+  transition:transform .5s cubic-bezier(.34,1.4,.64,1),filter .3s;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+}
+.cupbody{
+  position:relative;width:100%;flex:1;border-radius:8px 8px 20px 20px;
+  clip-path:polygon(7% 0,93% 0,80% 100%,20% 100%);
+  box-shadow:inset 0 -18px 30px #0003;
+  transition:box-shadow .3s,opacity .3s;
+}
+.cupbody::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff30,#ffffff00 40%,#00000022);}
+.cup .shine{position:absolute;top:6%;right:18%;width:14%;height:52%;border-radius:50%;
+  background:linear-gradient(180deg,#ffffff66,#ffffff00);filter:blur(1px)}
+.cup .rim{position:absolute;top:-3px;left:7%;right:7%;height:8px;border-radius:50%;
+  background:#ffffff55;filter:blur(.5px)}
+.cup.active{filter:drop-shadow(0 0 14px #ffc85788)}
+.cup.active .cupbody{box-shadow:inset 0 -18px 30px #0003,0 0 0 2px #ffc85799}
+.cup.dim{opacity:.72}
+.items{
+  position:absolute;left:11%;right:11%;bottom:16%;top:20%;
+  display:flex;flex-wrap:wrap;align-content:flex-end;align-items:flex-end;
+  justify-content:center;gap:2px;pointer-events:none;
+}
+.obj{width:29px;height:29px;flex:0 0 auto;will-change:transform}
+.obj svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px #0005)}
+.cuplabel{font-size:11px;font-weight:800;margin-top:5px;color:var(--dim);text-align:center;line-height:1.25;height:26px}
+.cup.active .cuplabel{color:#ffe6a8}
+
+.verse{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:16px 12px;text-align:center;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
+  min-height:104px;max-height:232px;
+}
+.stagehint{font-size:12.5px;color:var(--dim);text-align:center;line-height:1.65;padding:0 4px;margin:0;font-weight:600}
+.verse .txt{
+  font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  font-size:clamp(21px,6.2vw,30px);line-height:1.85;font-weight:700;
+  transition:filter .35s,opacity .35s;
+}
+.verse.covered .txt{filter:blur(9px);opacity:.5}
+.verse .word{transition:color .2s,background .2s;border-radius:8px;padding:0 2px}
+.verse .word.now{color:#20160a;background:var(--gold)}
+.coverhint{
+  position:absolute;inset:0;display:none;place-items:center;font-size:13px;font-weight:800;
+  color:#ffe6a8;background:#0b122088;
+}
+.verse.covered .coverhint{display:grid}
+.versebar{display:flex;gap:8px;margin-top:10px}
+.versebar button{
+  flex:1;border-radius:14px;border:1px solid var(--line);background:#ffffff10;color:var(--ink);
+  padding:10px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;
+}
+.versebar button:active{transform:scale(.96)}
+
+.bottom{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.counter{text-align:center;font-size:12.5px;color:var(--dim);font-weight:700}
+.counter b{color:var(--gold);font-size:15px}
+#doneBtn{
+  width:100%;border:0;border-radius:20px;padding:18px;font-size:21px;font-weight:900;
+  font-family:inherit;color:#08130c;cursor:pointer;
+  background:linear-gradient(180deg,#a8f0b8,#4fd47a);
+  box-shadow:0 10px 26px #4fd47a44;transition:transform .1s,filter .2s;
+}
+#doneBtn:active{transform:scale(.97)}
+#doneBtn:disabled{filter:grayscale(.6) brightness(.8);box-shadow:none}
+
+/* ---------- overlays ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 80% at 50% 0%,#1d3355f2,#0a1120fa);
+  backdrop-filter:blur(6px);
+}
+.overlay .inner{margin:auto;width:100%;max-width:520px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.overlay h2{margin:0;font-size:30px;font-weight:900;
+  background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay p{margin:0;color:var(--dim);font-size:14px;line-height:1.7}
+.trophy{font-size:56px;line-height:1}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:21}
+.sparkle{position:fixed;pointer-events:none;z-index:22;font-size:22px;animation:spark .7s ease-out forwards}
+@keyframes spark{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0}}
+
+/* ---------- bonus shell game ---------- */
+#bonus .cupzone{flex:1 1 auto;height:auto;min-height:200px;max-height:310px;margin:auto 0}
+#bonus .cuplabel{height:auto}
+.badgeline{display:flex;justify-content:center;gap:8px;font-size:13px;color:var(--dim);font-weight:700}
+.pill{background:#ffffff12;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.pill b{color:var(--gold)}
+/* ---------- small phones ---------- */
+@media (max-height:770px){
+  .hero h1{font-size:22px}
+  .hero p{font-size:12px;margin-top:4px}
+  .minirow{display:none}
+  .card{padding:10px;gap:6px;border-radius:16px}
+  .chip{padding:7px 10px;font-size:12.5px}
+  textarea{font-size:15px;padding:8px 10px;line-height:1.6}
+  .screen{gap:8px}
+  .primary{padding:14px;font-size:18px}
+  .cupzone{height:22vh;min-height:140px;max-height:180px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ START ============ -->
+  <section id="start" class="screen">
+    <div class="top">
+      <div class="brand">تحدّي الكوبايات التلاتة<small>احفظ… ردّد… والعب</small></div>
+      <button class="iconbtn" id="soundBtn" title="الصوت">🔊</button>
+    </div>
+
+    <div class="hero">
+      <div class="minirow">
+        <div class="minicup m1"><span></span></div>
+        <div class="minicup m2"><span></span></div>
+        <div class="minicup m3"><span></span></div>
+      </div>
+      <h1>تحدّي الكوبايات التلاتة</h1>
+      <p>احفظ الآية بالتكرار… وكل مرة تقولها، حاجة ملوّنة بتنط من كوباية للتانية.</p>
+    </div>
+
+    <div class="card">
+      <div class="lbl">اللي هتحفظه</div>
+      <div class="chips" id="presets"></div>
+      <textarea id="verseInput" rows="2" placeholder="اكتب آية أو كلام تحبه هنا"></textarea>
+
+      <div class="lbl">اللي في الكوبايات</div>
+      <div class="chips" id="shapeChips"></div>
+
+      <div class="lbl">عدد التكرارات في كل مرحلة</div>
+      <div class="chips" id="repChips"></div>
+    </div>
+
+    <button class="primary" id="startBtn">ابدأ</button>
+    <p class="hint" id="voiceHint"></p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="play" class="screen hidden">
+    <div class="top">
+      <button class="iconbtn" id="backBtn" title="رجوع">↩</button>
+      <div class="brand" id="playTitle">ردّد ورايا</div>
+      <button class="iconbtn" id="soundBtn2" title="الصوت">🔊</button>
+    </div>
+
+    <div class="stages" id="stages">
+      <div class="stage" data-s="0"><b>١ · ردّد ورايا</b><i>0 / 5</i></div>
+      <div class="stage" data-s="1"><b>٢ · نقرا مع بعض</b><i>0 / 5</i></div>
+      <div class="stage" data-s="2"><b>٣ · اقرا لوحدك</b><i>0 / 5</i></div>
+    </div>
+
+    <div class="cupzone" id="cupzone">
+      <div class="cup" data-i="0">
+        <div class="cupbody"><div class="shine"></div><div class="rim"></div></div>
+        <div class="items"></div>
+        <div class="cuplabel">ردّد ورايا</div>
+      </div>
+      <div class="cup" data-i="1">
+        <div class="cupbody"><div class="shine"></div><div class="rim"></div></div>
+        <div class="items"></div>
+        <div class="cuplabel">نقرا مع بعض</div>
+      </div>
+      <div class="cup" data-i="2">
+        <div class="cupbody"><div class="shine"></div><div class="rim"></div></div>
+        <div class="items"></div>
+        <div class="cuplabel">اقرا لوحدك</div>
+      </div>
+    </div>
+
+    <div class="verse" id="verseCard">
+      <div class="txt" id="verseTxt"></div>
+      <div class="coverhint">غطّيها في دماغك 🙈</div>
+    </div>
+    <p class="stagehint" id="stageHint"></p>
+    <div class="versebar">
+      <button id="listenBtn">🔊 سمّعني</button>
+      <button id="coverBtn">🙈 غطّي</button>
+    </div>
+
+    <div class="bottom">
+      <div class="counter">خلصت <b id="doneCount">0</b> من <b id="totalCount">15</b> تكرار</div>
+      <button id="doneBtn">قلتها ✓</button>
+    </div>
+  </section>
+
+  <!-- ============ WIN ============ -->
+  <div id="win" class="overlay hidden">
+    <canvas id="confetti"></canvas>
+    <div class="inner">
+      <div class="trophy">🏆</div>
+      <h2>مبروك! حفظتها</h2>
+      <p id="winText">خلّصت كل التكرارات في التلات مراحل.</p>
+      <button class="primary" id="bonusBtn">🖐️ العب تحدي الكوبايات</button>
+      <button class="ghost" id="againBtn">أعيد من الأول</button>
+      <button class="ghost" id="changeBtn">غيّر اللي هتحفظه</button>
+    </div>
+  </div>
+
+  <!-- ============ BONUS: shell game ============ -->
+  <div id="bonus" class="overlay hidden">
+    <div class="top">
+      <button class="iconbtn" id="bonusBack" title="رجوع">↩</button>
+      <div class="brand" id="bonusTitle">فين النجمة؟</div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="badgeline"><span class="pill">جولة <b id="roundNum">1</b> / 3</span><span class="pill">نقاط <b id="bonusScore">0</b></span></div>
+    <div class="cupzone" id="bonusZone">
+      <div class="cup" data-i="0">
+        <div class="cupbody"><div class="shine"></div><div class="rim"></div></div>
+        <div class="items"></div>
+      </div>
+      <div class="cup" data-i="1">
+        <div class="cupbody"><div class="shine"></div><div class="rim"></div></div>
+        <div class="items"></div>
+      </div>
+      <div class="cup" data-i="2">
+        <div class="cupbody"><div class="shine"></div><div class="rim"></div></div>
+        <div class="items"></div>
+      </div>
+    </div>
+    <div class="counter" id="bonusMsg">بص كويس… النجمة تحت كوباية واحدة.</div>
+    <div class="bottom">
+      <button class="primary" id="shuffleBtn">ابدأ الخلط</button>
+    </div>
+  </div>
+
+</div>
+<script>
+/* ===================== helpers ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const PALETTE = ['#ff6b9d','#ffc857','#4ecdc4','#a78bfa','#7bd88f','#ff9f68','#6ec6ff','#ffd166'];
+
+const SHAPES = {
+  star:{label:'نجوم', svg:c=>`<svg viewBox="0 0 24 24"><path fill="${c}" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9z"/></svg>`},
+  heart:{label:'قلوب', svg:c=>`<svg viewBox="0 0 24 24"><path fill="${c}" d="M12 21s-7.6-4.8-9.4-9.2C1.3 8.2 3.3 4.6 6.8 4.6c2 0 3.4 1 4.2 2.4.8-1.4 2.2-2.4 4.2-2.4 3.5 0 5.5 3.6 4.2 7.2C19.6 16.2 12 21 12 21z"/></svg>`},
+  ball:{label:'كور', svg:c=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${c}"/><circle cx="8.6" cy="8.8" r="3.1" fill="#ffffff70"/></svg>`},
+  balloon:{label:'بالونات', svg:c=>`<svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="6.4" ry="7.4" fill="${c}"/><path d="M12 16.6l-1.3 2.2h2.6z" fill="${c}"/><path d="M12 19c1.7 1.6-1.4 2.4 0 4" stroke="#ffffff80" stroke-width="1.1" fill="none"/><ellipse cx="9.6" cy="6.6" rx="1.7" ry="2.4" fill="#ffffff55"/></svg>`},
+  flower:{label:'ورد', svg:c=>`<svg viewBox="0 0 24 24"><g fill="${c}"><circle cx="12" cy="5.4" r="3.5"/><circle cx="18.6" cy="9.8" r="3.5"/><circle cx="16" cy="17.4" r="3.5"/><circle cx="8" cy="17.4" r="3.5"/><circle cx="5.4" cy="9.8" r="3.5"/></g><circle cx="12" cy="12" r="3" fill="#ffd166"/></svg>`},
+  candy:{label:'بونبون', svg:c=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="${c}"/><path fill="${c}" d="M5.6 12L1.8 8.6l.6 6.8zM18.4 12l3.8-3.4-.6 6.8z"/><circle cx="9.6" cy="9.6" r="1.9" fill="#ffffff70"/></svg>`}
+};
+const SHAPE_KEYS = Object.keys(SHAPES);
+const CUP_GRAD = [['#ffb3cd','#ff5c8a'],['#9beaf2','#38bcd4'],['#c0f2cd','#56c97b']];
+const PRESETS = [
+  {t:'قُلْ هُوَ اللَّهُ أَحَدٌ', n:'الإخلاص'},
+  {t:'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ', n:'الكوثر'},
+  {t:'وَالْعَصْرِ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ', n:'العصر'},
+  {t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', n:'ذكر'},
+  {t:'لَا إِلَهَ إِلَّا اللَّهُ', n:'توحيد'}
+];
+const STAGE_NAMES = ['ردّد ورايا','نقرا مع بعض','اقرا لوحدك'];
+const STAGE_HINTS = [
+  'اسمع المعلم وردّد وراه بصوت عالي، وبعد ما تخلص اضغط «قلتها».',
+  'اقرا معايا كلمة كلمة بصوت عالي، وكل مرة اضغط «قلتها».',
+  'اقرا الآية لوحدك من دماغك، وشيل الغطا بس لو نسيت.'
+];
+
+const S = {text:'قُلْ هُوَ اللَّهُ أَحَدٌ', reps:5, shapeSet:'mix', sound:true,
+  stage:0, doneInStage:0, total:0, playing:false};
+const TOTAL = () => S.reps*3;
+
+function save(){ try{ localStorage.setItem('cups3', JSON.stringify({text:S.text,reps:S.reps,shapeSet:S.shapeSet,sound:S.sound})); }catch(e){} }
+function load(){ try{ const d=JSON.parse(localStorage.getItem('cups3')||'{}');
+  if(d.text) S.text=d.text; if(d.reps) S.reps=d.reps; if(d.shapeSet) S.shapeSet=d.shapeSet;
+  if(typeof d.sound==='boolean') S.sound=d.sound; }catch(e){} }
+
+/* ===================== sound ===================== */
+let AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} } return AC; }
+function tone(freq,dur=.15,type='sine',vol=.2,delay=0){
+  if(!S.sound) return; const c=ac(); if(!c) return;
+  const t0=c.currentTime+delay;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t0);
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+.02);
+}
+function sPop(i=0){ tone(480+((i%6)*46),.12,'triangle',.22); tone(880+((i%6)*40),.08,'sine',.08,.03); }
+function sChime(){ [523,659,784,1046].forEach((f,i)=>tone(f,.32,'sine',.16,i*.085)); }
+function sWin(){ [523,659,784,1046,1319,1568].forEach((f,i)=>tone(f,.42,'triangle',.14,i*.11)); }
+function sWrong(){ tone(220,.18,'sawtooth',.12); tone(160,.22,'sawtooth',.1,.1); }
+function sWhoosh(){ if(!S.sound) return; const c=ac(); if(!c) return;
+  const n=c.sampleRate*.18, buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n)*.5;
+  const src=c.createBufferSource(); src.buffer=buf;
+  const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1100;
+  const g=c.createGain(); g.gain.value=.12;
+  src.connect(f); f.connect(g); g.connect(c.destination); src.start(); }
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+/* ===================== speech ===================== */
+let voices=[];
+function loadVoices(){ try{ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voices=[]; } }
+function arVoice(){
+  return voices.find(v=>/^ar[-_]?/i.test(v.lang)) || voices.find(v=>/arab/i.test(v.name)) || null;
+}
+function speechOK(){ return 'speechSynthesis' in window; }
+function speak(text,opt){
+  opt = opt || {}; const rate = opt.rate || .85; const onend = opt.onend;
+  if(!text){ onend && onend(); return; }
+  if(!S.sound || !speechOK()){ if(onend) setTimeout(onend, Math.max(420, text.length*95)); return; }
+  let done=false;
+  const fin=()=>{ if(!done){ done=true; onend && onend(); } };
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=arVoice(); if(v) u.voice=v;
+    u.lang = v ? v.lang : 'ar-EG'; u.rate=rate; u.pitch=1.04;
+    u.onend=fin; u.onerror=fin;
+    speechSynthesis.speak(u);
+  }catch(e){ fin(); return; }
+  setTimeout(fin, Math.max(1800, text.length*300/rate));
+}
+
+/* ===================== build start screen ===================== */
+function buildStart(){
+  const p=$('#presets'); p.innerHTML='';
+  PRESETS.forEach(pr=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=pr.n;
+    b.onclick=()=>{ S.text=pr.t; $('#verseInput').value=pr.t; save(); syncChips(); sPop(2); };
+    b.dataset.verse=pr.t; p.appendChild(b);
+  });
+  const sc=$('#shapeChips'); sc.innerHTML='';
+  SHAPE_KEYS.concat(['mix']).forEach(k=>{
+    const b=document.createElement('button'); b.className='chip'; b.dataset.shape=k;
+    const label = k==='mix' ? 'كلهم مع بعض' : SHAPES[k].label;
+    const col = PALETTE[SHAPE_KEYS.indexOf(k)>=0?SHAPE_KEYS.indexOf(k):0];
+    b.innerHTML = `<span class="dot">${SHAPES[k==='mix'?'star':k].svg(col)}</span>${label}`;
+    b.onclick=()=>{ S.shapeSet=k; save(); syncChips(); sPop(3); };
+    sc.appendChild(b);
+  });
+  const rc=$('#repChips'); rc.innerHTML='';
+  [3,4,5,6,7].forEach(n=>{
+    const b=document.createElement('button'); b.className='chip'; b.dataset.rep=n; b.textContent=n;
+    b.onclick=()=>{ S.reps=n; save(); syncChips(); sPop(4); };
+    rc.appendChild(b);
+  });
+  $('#verseInput').value = S.text;
+  $('#verseInput').oninput = e=>{ S.text = e.target.value.trim() || 'قُلْ هُوَ اللَّهُ أَحَدٌ'; save(); syncChips(); };
+  syncChips(); syncSound();
+}
+function syncChips(){
+  $$('#presets .chip').forEach(b=>b.classList.toggle('on', b.dataset.verse===S.text));
+  $$('#shapeChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.shape===S.shapeSet));
+  $$('#repChips .chip').forEach(b=>b.classList.toggle('on', +b.dataset.rep===S.reps));
+}
+function syncSound(){
+  ['#soundBtn','#soundBtn2'].forEach(sel=>{ const el=$(sel); if(!el) return; el.textContent = S.sound?'🔊':'🔇'; el.classList.toggle('off',!S.sound); });
+}
+function toggleSound(){ S.sound=!S.sound; save(); syncSound(); if(S.sound){ sPop(1); if(speechOK() && !arVoice()) setTimeout(loadVoices,200); } else { try{ speechSynthesis.cancel(); }catch(e){} } }
+
+/* ===================== cups ===================== */
+function layoutCups(zone){
+  const cups=[...zone.querySelectorAll('.cup')];
+  cups.forEach((cup,i)=>{
+    cup.style.left = (69 - i*34.5) + '%';       /* RTL: cup 1 on the right */
+    const g=CUP_GRAD[i];
+    cup.querySelector('.cupbody').style.background = `linear-gradient(180deg,${g[0]},${g[1]})`;
+    cup.style.zIndex = 3-i;
+  });
+}
+function makeObj(type,color){
+  const d=document.createElement('div'); d.className='obj';
+  d.innerHTML = SHAPES[type].svg(color); return d;
+}
+function fillFirstCup(zone){
+  const cups=[...zone.querySelectorAll('.cup')];
+  cups.forEach(c=>c.querySelector('.items').innerHTML='');
+  const box=cups[0].querySelector('.items');
+  const types = S.shapeSet==='mix' ? SHAPE_KEYS : [S.shapeSet];
+  for(let i=0;i<S.reps;i++){
+    const t = types[i%types.length];
+    box.appendChild(makeObj(t, PALETTE[(i*3+Math.floor(Math.random()*3))%PALETTE.length]));
+  }
+}
+function hop(obj, toItems, cb){
+  const a=obj.getBoundingClientRect();
+  toItems.appendChild(obj);
+  const b=obj.getBoundingClientRect();
+  obj.style.transition='none';
+  obj.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) rotate(-12deg)`;
+  obj.getBoundingClientRect();
+  requestAnimationFrame(()=>{
+    obj.style.transition='transform .55s cubic-bezier(.34,1.5,.64,1)';
+    obj.style.transform='translate(0,0) rotate(0)';
+    setTimeout(()=>{ obj.style.transition=''; obj.style.transform=''; cb&&cb(); }, 560);
+  });
+}
+function sparkleAt(x,y){
+  const glyphs=['✨','⭐','💫'];
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div'); s.className='sparkle';
+    s.textContent=glyphs[i%glyphs.length];
+    s.style.left=x+'px'; s.style.top=y+'px';
+    s.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    s.style.setProperty('--dy',(-40-Math.random()*80)+'px');
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),760);
+  }
+}
+/* ===================== game flow ===================== */
+function renderVerse(){
+  const words = S.text.split(/\s+/).filter(Boolean);
+  $('#verseTxt').innerHTML = words.map(w=>`<span class="word">${w}</span>`).join(' ');
+  $('#verseCard').classList.remove('covered');
+  $('#coverBtn').textContent = '🙈 غطّي';
+}
+function updateStageUI(){
+  const stages=[...$('#stages').querySelectorAll('.stage')];
+  stages.forEach((el,i)=>{
+    el.classList.toggle('on', i===S.stage);
+    el.classList.toggle('done', i<S.stage);
+    const n = i<S.stage ? S.reps : (i===S.stage ? S.doneInStage : 0);
+    el.querySelector('i').textContent = n + ' / ' + S.reps;
+  });
+  const cups=[...$('#cupzone').querySelectorAll('.cup')];
+  cups.forEach((c,i)=>{ c.classList.toggle('active', i===S.stage); c.classList.toggle('dim', i<S.stage); });
+  $('#playTitle').textContent = STAGE_NAMES[S.stage] || 'خلصت';
+  const sh=$('#stageHint'); if(sh) sh.textContent = STAGE_HINTS[S.stage] || 'خلصت التلات مراحل… مبروك!';
+  $('#doneCount').textContent = S.total;
+  $('#doneBtn').textContent = S.stage===2 ? 'قلتها من دماغي ✓' : 'قلتها ✓';
+}
+function startGame(){
+  S.stage=0; S.doneInStage=0; S.total=0; S.playing=true;
+  $('#start').classList.add('hidden'); $('#play').classList.remove('hidden');
+  $('#win').classList.add('hidden'); $('#bonus').classList.add('hidden');
+  layoutCups($('#cupzone'));
+  fillFirstCup($('#cupzone'));
+  renderVerse();
+  $('#totalCount').textContent = TOTAL();
+  updateStageUI();
+  ac();
+  setTimeout(stageIntro, 420);
+}
+function readTogether(i){
+  i = i||0;
+  const words=[...$('#verseTxt').querySelectorAll('.word')];
+  if(!words.length) return;
+  if(i>=words.length){ words.forEach(w=>w.classList.remove('now')); return; }
+  words.forEach(w=>w.classList.remove('now'));
+  words[i].classList.add('now');
+  speak(words[i].textContent, {rate:.78, onend:()=>setTimeout(()=>readTogether(i+1),150)});
+}
+function stageIntro(){
+  updateStageUI();
+  if(S.stage===0){ speak(S.text); }
+  else if(S.stage===1){ readTogether(0); }
+  else if(S.stage===2){
+    setTimeout(()=>{ $('#verseCard').classList.add('covered'); $('#coverBtn').textContent='👀 وريّني'; }, 1100);
+  }
+}
+function onDone(){
+  if(!S.playing) return;
+  const cups=[...$('#cupzone').querySelectorAll('.cup')];
+  const stage=S.stage;
+  if(stage>2) return;
+  const box=cups[stage].querySelector('.items');
+  const obj=box.firstElementChild;
+  if(obj && stage<2){
+    hop(obj, cups[stage+1].querySelector('.items'));
+  } else if(obj){
+    const a=obj.getBoundingClientRect();
+    obj.style.transition='transform .5s ease-in,opacity .5s';
+    obj.style.transform='translate(0,-130px) scale(.35) rotate(30deg)';
+    obj.style.opacity='0';
+    setTimeout(()=>obj.remove(),520);
+    sparkleAt(a.left+a.width/2, a.top+a.height/2);
+  }
+  sPop(S.total); buzz(14);
+  S.total++; S.doneInStage++;
+  const stageDone = S.doneInStage>=S.reps;
+  if(stageDone){ S.stage++; S.doneInStage=0; }
+  updateStageUI();
+  if(S.total>=TOTAL()){ setTimeout(winGame, 700); return; }
+  if(stageDone){ sChime(); setTimeout(stageIntro, 650); }
+  else if(stage===0){ setTimeout(()=>speak(S.text), 640); }
+  else if(stage===1){ setTimeout(()=>readTogether(0), 640); }
+}
+
+/* ===================== win + confetti ===================== */
+function winGame(){
+  S.playing=false;
+  $('#win').classList.remove('hidden');
+  $('#winText').textContent = `خلصت ${TOTAL()} تكرار في التلات مراحل، والحاجات الملونة عدّت من الكوبايات التلاتة كلها.`;
+  sWin(); confettiBurst(); buzz([30,60,30]);
+}
+function confettiBurst(){
+  const cv=$('#confetti'); if(!cv) return;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  const W=cv.width=innerWidth*dpr, H=cv.height=innerHeight*dpr;
+  cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+  const ctx=cv.getContext('2d'); if(!ctx) return;
+  const parts=[];
+  for(let i=0;i<120;i++) parts.push({
+    x:Math.random()*W, y:-Math.random()*H*.4,
+    vx:(Math.random()-.5)*2.4*dpr, vy:(1.6+Math.random()*3.2)*dpr,
+    s:(4+Math.random()*7)*dpr, c:PALETTE[(Math.random()*PALETTE.length)|0],
+    r:Math.random()*6.28, vr:(Math.random()-.5)*.35
+  });
+  let t=0;
+  (function frame(){
+    t++; ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.035*dpr; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); ctx.restore();
+    });
+    if(t<250) requestAnimationFrame(frame); else ctx.clearRect(0,0,W,H);
+  })();
+}
+
+/* ===================== bonus: shell game ===================== */
+const B={round:1,score:0,starCup:0,slots:[0,1,2],busy:false,ready:false,finished:false};
+function layoutBonus(){
+  const zone=$('#bonusZone'); if(!zone) return;
+  zone.querySelectorAll('.cup').forEach((cup,i)=>{
+    cup.style.left=(69-i*34.5)+'%';
+    const g=CUP_GRAD[i];
+    cup.querySelector('.cupbody').style.background=`linear-gradient(180deg,${g[0]},${g[1]})`;
+  });
+}
+function openBonus(){
+  $('#win').classList.add('hidden'); $('#bonus').classList.remove('hidden');
+  B.round=1; B.score=0; B.busy=false; B.ready=false; B.finished=false;
+  layoutBonus(); newBonusRound();
+}
+function newBonusRound(){
+  const cups=[...$('#bonusZone').querySelectorAll('.cup')];
+  B.slots=[0,1,2]; B.busy=false; B.ready=false;
+  cups.forEach((cup,i)=>{
+    cup.style.left=(69-i*34.5)+'%';
+    cup.querySelector('.items').innerHTML='';
+    cup.style.zIndex=3-i;
+  });
+  B.starCup=Math.floor(Math.random()*3);
+  const star=makeObj('star','#ffc857');
+  star.style.visibility='hidden';
+  cups[B.starCup].querySelector('.items').appendChild(star);
+  $('#roundNum').textContent=B.round;
+  $('#bonusScore').textContent=B.score;
+  $('#shuffleBtn').textContent='ابدأ الخلط';
+  $('#bonusMsg').textContent='بص كويس… النجمة تحت كوباية رقم '+(B.starCup+1);
+  setTimeout(()=>{ star.style.visibility='visible'; sPop(1); },320);
+  setTimeout(()=>{ star.style.visibility='hidden'; $('#bonusMsg').textContent='جاهز؟ اضغط «ابدأ الخلط».'; },2300);
+}
+function startShuffle(){
+  if(B.busy||B.ready) return;
+  B.busy=true;
+  $('#bonusMsg').textContent='خلط… خلّي عينك عليهم';
+  const cups=[...$('#bonusZone').querySelectorAll('.cup')];
+  let n=0; const total=5;
+  (function step(){
+    if(n>=total){
+      B.busy=false; B.ready=true;
+      $('#bonusMsg').textContent='فين النجمة؟ اضغط على الكوباية.';
+      return;
+    }
+    const a=Math.floor(Math.random()*3); let b=Math.floor(Math.random()*3);
+    if(b===a) b=(b+1)%3;
+    const t=B.slots[a]; B.slots[a]=B.slots[b]; B.slots[b]=t;
+    cups[a].style.left=(69-B.slots[a]*34.5)+'%';
+    cups[b].style.left=(69-B.slots[b]*34.5)+'%';
+    cups[a].style.zIndex=10+n; cups[b].style.zIndex=9+n;
+    sWhoosh(); n++;
+    setTimeout(step,540);
+  })();
+}
+function bonusTap(i){
+  if(!B.ready||B.busy) return;
+  B.ready=false;
+  const cups=[...$('#bonusZone').querySelectorAll('.cup')];
+  const star=cups[B.starCup].querySelector('.obj');
+  if(star) star.style.visibility='visible';
+  if(i===B.starCup){ B.score++; sChime(); buzz(25); $('#bonusMsg').textContent='صح! النجمة كانت هنا ⭐'; }
+  else { sWrong(); $('#bonusMsg').textContent='لأ… النجمة كانت في كوباية '+(B.starCup+1); }
+  $('#bonusScore').textContent=B.score;
+  setTimeout(()=>{
+    if(B.round>=3){ endBonus(); } else { B.round++; newBonusRound(); }
+  },1550);
+}
+function endBonus(){
+  B.finished=true; B.ready=false;
+  sWin(); confettiBurst();
+  $('#bonusMsg').textContent='خلصت التلات جولات وجبت '+B.score+' من 3 ⭐';
+  $('#shuffleBtn').textContent='العب تاني';
+}
+
+/* ===================== wiring ===================== */
+function checkVoice(){
+  const el=$('#voiceHint'); if(!el) return;
+  if(!speechOK()){ el.textContent='الجهاز ده مش بيدعم القراءة بالصوت — اللعبة شغالة بالأنغام والمؤثرات.'; return; }
+  if(!voices.length){ el.textContent='لو جهازك فيه صوت عربي، هيقرا لك الآية بالصوت.'; return; }
+  if(!arVoice()){ el.textContent='مفيش صوت عربي متاح على الجهاز — في أنغام ومؤثرات، وتقدر تقرا لوحدك.'; return; }
+  el.textContent=''; 
+}
+$('#startBtn').onclick=startGame;
+$('#doneBtn').onclick=onDone;
+$('#soundBtn').onclick=toggleSound;
+$('#soundBtn2').onclick=toggleSound;
+$('#backBtn').onclick=()=>{ S.playing=false; try{ speechSynthesis.cancel(); }catch(e){} $('#play').classList.add('hidden'); $('#start').classList.remove('hidden'); };
+$('#listenBtn').onclick=()=>{ if(S.stage===1) readTogether(0); else speak(S.text); };
+$('#coverBtn').onclick=()=>{
+  const c=$('#verseCard'); c.classList.toggle('covered');
+  $('#coverBtn').textContent = c.classList.contains('covered') ? '👀 وريّني' : '🙈 غطّي';
+};
+$('#againBtn').onclick=()=>{ $('#win').classList.add('hidden'); startGame(); };
+$('#changeBtn').onclick=()=>{ $('#win').classList.add('hidden'); $('#start').classList.remove('hidden'); };
+$('#bonusBtn').onclick=openBonus;
+$('#bonusBack').onclick=()=>{ $('#bonus').classList.add('hidden'); $('#win').classList.remove('hidden'); };
+$('#shuffleBtn').onclick=()=>{
+  if(B.busy||B.ready) return;
+  if(B.finished){ B.finished=false; B.round=1; B.score=0; newBonusRound(); return; }
+  startShuffle();
+};
+$('#bonusZone').querySelectorAll('.cup').forEach((cup,i)=>{ cup.onclick=()=>bonusTap(i); });
+
+/* ===================== init ===================== */
+load(); buildStart(); layoutCups($('#cupzone')); layoutBonus();
+if(speechOK()){
+  loadVoices();
+  try{ speechSynthesis.onvoiceschanged=()=>{ loadVoices(); checkVoice(); }; }catch(e){}
+  setTimeout(()=>{ loadVoices(); checkVoice(); }, 800);
+}
+checkVoice();
+</script>
+</body>
+</html>
